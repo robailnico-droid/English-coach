@@ -358,5 +358,5 @@ $('reset').onclick=()=>{if(confirm('Effacer toutes les données de ce cahier ? E
 function setTheme(t){if(t==='light')document.documentElement.dataset.theme='light';else delete document.documentElement.dataset.theme;try{localStorage.setItem('englishCoachTheme',t)}catch(e){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#eef3f6':'#0f161c';$('themeDark').classList.toggle('primary',t!=='light');$('themeLight').classList.toggle('primary',t==='light')}
 $('themeDark').onclick=()=>setTheme('dark');$('themeLight').onclick=()=>setTheme('light');setTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
 setTopic();refresh();showLesson(0);
-if('serviceWorker' in navigator&&(window.isSecureContext&&location.protocol!=='file:')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&(window.isSecureContext&&location.protocol!=='file:')){const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&!reloaded){reloaded=true;if(saveTimer){clearTimeout(saveTimer);save()}location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>{try{r.update()}catch(e){}}).catch(()=>{})}
 </script></body></html>
