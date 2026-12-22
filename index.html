@@ -8,15 +8,15 @@
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:7px 4px;text-align:left;vertical-align:top}
 .timer{font-variant-numeric:tabular-nums;font-size:20px;font-weight:700}.small{font-size:13px}
 
-header{padding:calc(14px + env(safe-area-inset-top)) 18px 14px}header h1{font-size:28px;letter-spacing:-.3px;margin:2px 0 2px}header .kicker{font-size:11px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase}
+html.gapfix{min-height:calc(100% + env(safe-area-inset-top))}header{padding:max(18px,calc(env(safe-area-inset-top) + 34px)) 18px 14px}header h1{font-size:28px;letter-spacing:-.3px;margin:2px 0 2px}header .kicker{font-size:11px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.stat{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.stat b{display:block;font-size:18px;line-height:1.2}.stat span{font-size:11px;color:var(--muted)}
 main{padding:10px 14px calc(96px + env(safe-area-inset-bottom))}
-.tabs{position:fixed;left:0;right:0;bottom:0;top:auto;display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--navbg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:10;overflow:visible}
+.tabs{position:fixed;left:0;right:0;bottom:calc(-1 * var(--gap,0px));top:auto;display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px max(6px,calc(env(safe-area-inset-bottom) - 8px));background:var(--navbg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:10;overflow:visible}
 .tabs button,.tabs button.active{background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;padding:4px 0;min-height:48px;white-space:nowrap}.tabs button.active{color:var(--accent);font-weight:600}.tabs svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .sub{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -15px 10px;padding:2px 15px}.sub::-webkit-scrollbar{display:none}.sub button{white-space:nowrap;border-radius:20px}
 input[type=radio],input[type=checkbox]{accent-color:var(--accent)}.opt{transition:background .15s,border-color .15s}.opt.sel{background:var(--soft)}.card h2{letter-spacing:-.2px}
 .resume{display:flex;justify-content:space-between;align-items:center;gap:10px}.resume button{flex:none}
-.blockbar{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;bottom:calc(58px + env(safe-area-inset-bottom));background:var(--panel);padding:10px 0 12px;margin-top:8px;border-top:1px solid var(--line)}
+.blockbar{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;bottom:calc(60px + max(6px,env(safe-area-inset-bottom) - 8px) - var(--gap,0px));background:var(--panel);padding:10px 0 12px;margin-top:8px;border-top:1px solid var(--line)}
 .rec{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}.rec .recbtn{font-weight:700}.rec .recbtn.on{background:var(--bad);color:var(--onaccent);border:0}.rec audio{width:100%;height:40px;margin-top:6px}.take{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-right:6px;animation:bl 1s infinite}@keyframes bl{50%{opacity:.25}}
 .weekbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;margin:6px 0;background:var(--panel2)}.weekbtn .marks{color:var(--accent);font-size:13px;letter-spacing:1px;white-space:nowrap}
 .chip{padding:6px 11px;min-height:34px;border-radius:18px;font-size:13px}.chip.active{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
@@ -55,6 +55,11 @@ button.mini{padding:4px 9px;min-height:32px;font-size:13px;border-radius:9px}.vr
 <h3>Restaurer une sauvegarde</h3><input type="file" id="importFile" accept="application/json,.json,.txt"><p class="muted">Ou colle ici le texte d'une sauvegarde :</p><textarea id="pasteSave" placeholder="{ … }" style="min-height:70px"></textarea><button id="importPaste">Restaurer depuis le texte collé</button><p class="muted">L'import remplace les données actuellement présentes dans ce cahier. L'état précédent est conservé : tu peux annuler le dernier import. Les sauvegardes de l'ancienne version du cahier sont acceptées.</p><div class="row"><button id="undoImport">Annuler le dernier import</button><button id="reset">Réinitialiser les données</button></div><p class="muted" id="backupStatus"></p></div></section>
 <footer>English Coach v3 · Fichier autonome · Aucun compte ni réseau requis pour consulter les contenus déjà enregistrés.</footer></main>
 <script>
+/* iOS, app installée : la zone d'affichage peut être plus courte que l'écran (hauteur de la barre d'état), ce qui laisse un vide sous le menu. On mesure l'écart et on descend le menu d'autant. */
+(function(){const root=document.documentElement,app=navigator.standalone===true;if(!app)return;
+ function fit(){const portrait=innerWidth<innerHeight,typing=/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');if(typing)return;
+  const g=portrait?Math.round(screen.height-innerHeight):0,ok=g>0&&g<=100;if(ok)root.classList.add('gapfix');root.style.setProperty('--gap',(ok?g:0)+'px')}
+ fit();['resize','pageshow','orientationchange'].forEach(e=>addEventListener(e,()=>setTimeout(fit,60)));document.addEventListener('focusout',()=>setTimeout(fit,400));setTimeout(fit,500)})();
 (function(){try{const t=localStorage.getItem('englishCoachTheme');if(t==='light')document.documentElement.dataset.theme='light'}catch(e){}})();
 const APP_VERSION=3,KEY='englishCoachData',PREV='englishCoachData_prev',UNDO='englishCoachData_beforeImport';
 const lessons=[
